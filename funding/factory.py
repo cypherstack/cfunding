@@ -8,6 +8,7 @@ import timeago
 from quart import jsonify
 from peewee import PostgresqlDatabase, SqliteDatabase, ProgrammingError
 from playhouse.shortcuts import ReconnectMixin
+from pydantic import ValidationError
 from aiocryptocurrency.coins import Coin, SUPPORTED_COINS
 from aiocryptocurrency import TransactionSet, Transaction
 
@@ -368,7 +369,10 @@ def create_app():
 
     @app.errorhandler(RequestSchemaValidationError)
     async def handle_request_validation_error(error):
-        return jsonify({"errors": str(error)}), 400
+        validation_error = error.validation_error
+        if isinstance(validation_error, ValidationError):
+            return jsonify({"errors": validation_error.json()}), 400
+        return jsonify({"error": "Invalid request data."}), 400
 
     @app.before_serving
     async def startup():

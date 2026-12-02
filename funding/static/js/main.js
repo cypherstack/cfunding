@@ -28,6 +28,9 @@ function api_post(url, data) {
         throw rtns;
       }
 
+      if (!resp.ok) {
+        throw resp;
+      }
       return res;
     });
   });

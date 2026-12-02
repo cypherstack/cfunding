@@ -172,29 +172,19 @@
       data['status'] = parseInt(data['status']);
     }
 
+    sel_errors.replaceChildren();
     api_post(api, data).then((resp) => {
       window.location.href = resp['url'];
     }).catch(err => {
-      if(typeof err === 'string') {
-        sel_errors.innerHTML = `
-        <div class="alert alert-danger" role="alert">
-          ${err}
-        </div>`;
-      } else if (Array.isArray(err)) {
-        let error_html = "";
-        err.forEach(el => {
-          error_html += `
-          <div class="alert alert-danger" role="alert">
-            ${el}
-          </div>
-          `;
-        });
-        sel_errors.innerHTML = error_html;
-      } else {
-        sel_errors.innerHTML = `
-        <div class="alert alert-danger" role="alert">
-          undefined error, check console.
-        </div>`;
+      const messages = Array.isArray(err) && err.length ? err : [
+        typeof err === 'string' ? err : 'Could not submit the proposal. Please try again.'
+      ];
+      for (const message of messages) {
+        const alert = document.createElement('div');
+        alert.className = 'alert alert-danger';
+        alert.setAttribute('role', 'alert');
+        alert.textContent = message;
+        sel_errors.appendChild(alert);
       }
       console.log(err);
     });
